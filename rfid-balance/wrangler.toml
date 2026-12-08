@@ -1,0 +1,14 @@
+name = "rfid-balance"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Run close to the Philippines when possible (operators may block far-away traffic).
+[placement]
+mode = "smart"
+
+# Secrets (set with `npx wrangler secret put NAME`, never commit them):
+#   APP_PIN              PIN you type on the page to see balances
+#   AUTOSWEEP_EMAIL      Autosweep customer portal email
+#   AUTOSWEEP_PASSWORD   Autosweep customer portal password
+#   EASYTRIP_USERNAME    MyEasytrip (CAMS) username
+#   EASYTRIP_PASSWORD    MyEasytrip (CAMS) password
