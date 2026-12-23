@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PoE2 purchase calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'%3E%3Ccircle cx='4.5' cy='4.5' r='4' fill='%23d9b45f'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#241512;--ink:#f6ecd9;--red:#7a2418;--bone:#eadfc3;--dark:#2a1712;--hit:#8fe0cf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",Candara,sans-serif;font-variant-numeric:lining-nums tabular-nums}
+header,.side,footer{padding:24px max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:start;justify-content:space-between}
+h1,h2,.big,#verdict{font-family:Alegreya,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h2{font-size:28px}p{margin:0}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;margin-bottom:6px;font-weight:700}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:0 10px;align-items:center;max-width:340px}
+.pick{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:12px;flex:1 1 380px;max-width:560px}.pick label{font-size:15px}.pick p{grid-column:1/-1;font-size:15px}
+select{width:100%;height:50px;padding:0 8px;font:700 17px "Alegreya Sans",Candara,sans-serif;color:inherit;background:#1b0f0d;border:1.5px solid;border-radius:4px}#item{font-size:19px}.src{font-size:15px;margin-top:8px;min-height:22px}h1{flex-basis:100%;font-size:34px}
+.pair b{font-size:26px;grid-row:2;grid-column:2}
+.pair label{grid-row:1;font-size:15px}.pair label:nth-of-type(2){grid-column:3}
+.pair input{grid-row:2}
+input{width:100%;height:50px;padding:0 12px;font:700 22px "Alegreya Sans",Candara,sans-serif;color:inherit;background:#0003;border:1.5px solid currentColor;border-radius:4px}
+.divine input{background:#fff8}
+:focus-visible{outline:3px solid var(--hit);outline-offset:2px}.divine :focus-visible{outline-color:#0d6b5c}
+main{display:grid;grid-template-columns:1fr 1fr;flex:1}
+.side{display:flex;flex-direction:column;gap:12px;padding-block:20px}.side .src{margin-top:-4px}
+.chaos{background:var(--red)}.divine{background:var(--bone);color:var(--dark)}
+.top{display:flex;align-items:center;gap:14px}.top svg{width:84px;flex:none}
+.tag{min-height:26px;margin-top:6px;font-weight:700}
+.win .tag span{background:var(--hit);color:#0b2f29;padding:3px 10px;border-radius:3px}
+.big{font-size:clamp(38px,6vw,64px);overflow-wrap:anywhere}
+footer{position:sticky;bottom:0;background:var(--bg);display:flex;flex-wrap:wrap;gap:14px 40px;align-items:end;justify-content:space-between}
+#verdict{font-size:clamp(25px,3.6vw,38px);color:var(--hit)}#more{max-width:50ch;margin-top:6px}
+.act{display:flex;gap:12px;align-items:end}.act label{font-size:15px}.act input{width:110px;display:block;height:46px}
+button{height:46px;padding:0 16px;font:700 17px "Alegreya Sans",Candara,sans-serif;color:var(--dark);background:var(--bone);border:0;border-radius:4px;cursor:pointer;white-space:nowrap}
+#note{padding:0 max(4vw,16px) 18px;font-size:15px}
+@media(max-width:600px){main{grid-template-columns:1fr}header,.side,footer{padding-block:16px}.side{gap:10px}.top svg{width:52px}.big{font-size:36px}footer{display:contents}footer>div:first-child{position:sticky;bottom:0;background:var(--bg);padding:12px 16px;border-top:1px solid #f6ecd933}#more{font-size:15px;margin-top:4px}.act{padding:4px 16px 16px}}
+</style></head><body>
+<header><h1>Chaos or divine?</h1>
+<div class="pick"><label for="item">Item<input id="item" list="items" autocomplete="off" placeholder="Loading prices" disabled></label><label for="league">League<select id="league" disabled></select></label><datalist id="items"></datalist><p id="status" aria-live="polite">Loading market prices.</p></div>
+<fieldset><legend>Current orb rate</legend><div class="pair"><label for="rateChaos">Chaos</label><label for="rateDivine">Divine</label><input id="rateChaos" inputmode="decimal" autocomplete="off" value="45"><b>:</b><input id="rateDivine" inputmode="decimal" autocomplete="off" value="1"></div><p class="src" id="srcR"></p></fieldset></header>
+<main>
+<section class="side chaos" id="sideC"><div class="top">
+<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g1" cx=".35" cy=".3"><stop offset="0" stop-color="#e0a860"/><stop offset="1" stop-color="#8a4a22"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#g1)"/><path d="M85.2 20.4A46 46 0 0 1 20.4 85.2 60 60 0 0 0 85.2 20.4Z" fill="#4d2212" opacity=".55"/><g fill="none" stroke="#3b180c" stroke-width="5" stroke-linecap="round"><path d="M22 38q10-10 22 1M56 39q12-11 22-1M50 40q-7 14-4 20h9M32 73q18-10 36 0M34 14q16 10 32 0M14 58q8 4 8 14M86 58q-8 4-8 14"/></g><circle cx="33" cy="46" r="5" fill="#3b180c"/><circle cx="67" cy="46" r="5" fill="#3b180c"/></svg>
+<div><h2>Pay in chaos</h2><p class="tag" id="tagC"></p></div></div>
+<div class="pair"><label for="itemC">Item</label><label for="chaos">Chaos</label><input id="itemC" inputmode="decimal" autocomplete="off" value="1"><b>:</b><input id="chaos" inputmode="decimal" autocomplete="off" value="12"></div><p class="src" id="srcC"></p>
+<div><p class="big" id="costC"></p><p id="subC"></p></div></section>
+<section class="side divine" id="sideD"><div class="top">
+<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g2" cx=".35" cy=".3"><stop offset="0" stop-color="#fffdf0"/><stop offset="1" stop-color="#c79f4c"/></radialGradient></defs><circle cx="50" cy="50" r="46" fill="url(#g2)"/><path d="M85.2 20.4A46 46 0 0 1 20.4 85.2 60 60 0 0 0 85.2 20.4Z" fill="#80591c" opacity=".4"/><g fill="none" stroke="#6b4713" stroke-width="4" stroke-linecap="round"><path d="M50 8v18M50 74v18M8 50h18M74 50h18M20 20l13 13M67 67l13 13M80 20L67 33M33 67L20 80"/><circle cx="50" cy="50" r="21"/><path d="M34 50q16-15 32 0-16 15-32 0Z"/></g><circle cx="50" cy="50" r="5" fill="#6b4713"/></svg>
+<div><h2>Pay in divine</h2><p class="tag" id="tagD"></p></div></div>
+<div class="pair"><label for="itemD">Item</label><label for="divine">Divine</label><input id="itemD" inputmode="decimal" autocomplete="off" value="4"><b>:</b><input id="divine" inputmode="decimal" autocomplete="off" value="1"></div><p class="src" id="srcD"></p>
+<div><p class="big" id="costD"></p><p id="subD"></p></div></section>
+</main>
+<footer><div aria-live="polite"><p id="verdict"></p><p id="more"></p></div>
+<div class="act"><label for="qty">How many<input id="qty" inputmode="decimal" autocomplete="off" value="100"></label><button id="refresh" type="button">Refresh</button><button id="next" type="button">Next item</button></div></footer>
+<p id="note">Market prices are averages for a finished hour, so check the ratio in-game before you buy. You can type over any number, or paste a whole ratio like 1:45. Gold fees aren't included. Prices come from the official Currency Exchange feed and item names from RePoE. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
+<script>{
+const $=i=>document.getElementById(i),ids=['rateChaos','rateDivine','itemC','chaos','itemD','divine','qty'],KEY='poe2-calc';
+const num=s=>{s=s.trim().replace(/\s/g,'');s=/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(s)?s.replace(/,/g,''):s.replace(',','.');const n=/^(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN;return n>0&&isFinite(n)?n:NaN};
+const f=n=>n.toLocaleString('en-US',n>=1000?{maximumFractionDigits:0}:n>=1?{maximumFractionDigits:2}:{maximumSignificantDigits:3});
+const calc=()=>{
+ const [rc,rd,ic,c,id,d,q]=ids.map(i=>num($(i).value)),rate=rc/rd,pc=c/ic,pd=d/id,dc=pd*rate;
+ $('costC').textContent=pc?f(pc)+' chaos':'–';$('costD').textContent=dc?f(dc)+' chaos':'–';
+ $('subC').textContent=pc?'per item'+(rate?', worth '+f(pc/rate)+' divine':''):'Enter the item to chaos ratio';
+ $('subD').textContent=pd?'per item'+(rate?', from '+f(pd)+' divine':': '+f(pd)+' divine. Enter the orb rate to compare'):'Enter the item to divine ratio';
+ $('sideC').classList.remove('win');$('sideD').classList.remove('win');$('tagC').textContent=$('tagD').textContent='';
+ if(!(pc&&dc)){$('verdict').textContent='Fill in all three ratios';$('more').textContent='The cheaper currency shows up here.';return}
+ const lo=Math.min(pc,dc),hi=Math.max(pc,dc),gap=hi-lo;
+ if(gap/hi<1e-9){$('verdict').textContent='Same price either way';$('more').textContent='Pay with whichever orb you have.';return}
+ const D=dc<pc,w=D?'D':'C',l=D?'C':'D',s=document.createElement('span');
+ $('side'+w).classList.add('win');s.textContent='Cheaper';$('tag'+w).append(s);$('tag'+l).textContent='Costs '+f(gap/lo*100)+'% more';
+ $('verdict').textContent='Buy with '+(D?'divine':'chaos')+', save '+f(gap/hi*100)+'%';
+ $('more').textContent=(q?'On '+f(q)+' you save '+f(gap*q)+' chaos ('+f(gap*q/rate)+' divine). ':'')+(D?'Chaos becomes':'Divine becomes')+' cheaper once 1 divine is '+(D?'above ':'below ')+f(pc/pd)+' chaos.';
+};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ids.map(i=>$(i).value)))}catch{}};
+try{JSON.parse(localStorage.getItem(KEY))?.forEach((v,i)=>{if(ids[i])$(ids[i]).value=v})}catch{}
+document.querySelectorAll('.pair').forEach(p=>{const [a,b]=p.querySelectorAll('input');p.addEventListener('paste',e=>{const m=e.clipboardData.getData('text').trim().match(/^([\d.,]+)\s*[:\/]\s*([\d.,]+)$/);if(m){e.preventDefault();a.value=m[1];b.value=m[2];a.dispatchEvent(new Event('input',{bubbles:true}));b.dispatchEvent(new Event('input',{bubbles:true}))}})});
+document.addEventListener('input',e=>{const g=groupOf(e.target);if(g){auto[g]=false;$('src'+g).textContent=market?'Your own ratio':''}calc();save()});
+document.addEventListener('focusin',e=>e.target.matches('input')&&e.target.select());
+
+// Market prices
+const CHAOS='Metadata/Items/Currency/CurrencyRerollRare',DIVINE='Metadata/Items/Currency/CurrencyModValues',PREF='poe2-market';
+const boxes={R:['rateDivine','rateChaos'],C:['itemC','chaos'],D:['itemD','divine']},unit={R:'chaos',C:'chaos',D:'divine'};
+const auto={R:true,C:true,D:true};// false once the person types over a group
+let market=null,picked='',loadedHour=0,busy=false,names=null,pref={};
+try{pref=JSON.parse(localStorage.getItem(PREF))||{}}catch{}
+function groupOf(el){return Object.keys(boxes).find(g=>boxes[g].includes(el.id))}
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()};
+const clock=t=>new Date(t*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+// market[league][item id] = {C:quote, D:quote}; the newest hour with trades wins
+const build=hours=>{const out={};
+ for(const {hour,markets} of hours)for(const m of markets)for(const [g,cur] of[['C',CHAOS],['D',DIVINE]]){
+  if(!m.market_pair.includes(cur))continue;
+  const id=m.market_pair.find(x=>x!==cur),v=m.volume_traded;
+  if(!id||!(v[id]>0&&v[cur]>0))continue;
+  const slot=((out[m.league]??={})[id]??={});if(slot[g])continue;
+  const ends=[m.lowest_ratio,m.highest_ratio].map(r=>r[cur]/r[id]).filter(n=>n>0&&isFinite(n)).sort((a,b)=>a-b);
+  slot[g]={price:v[cur]/v[id],ends,traded:v[id],hour}}
+ return out};
+const nameOf=id=>names?.[id]?.name||id.split('/').pop();
+const put=(g,q)=>{if(!auto[g])return;const [a,b]=boxes[g],r=n=>String(+n.toPrecision(5)),src=$('src'+g);
+ if(!q){if(g!=='R'){$(a).value='1';$(b).value=''}src.textContent=g==='R'?'No recent chaos and divine trades here':'No '+unit[g]+' trades in the last 3 hours';return}
+ const flip=q.price<1;$(a).value=flip?r(1/q.price):'1';$(b).value=flip?'1':r(q.price);
+ const [lo,hi]=q.ends,range=!q.ends.length?'':lo===hi?'':flip?', range '+f(1/hi)+' to '+f(1/lo)+' per '+unit[g]:', range '+f(lo)+' to '+f(hi)+' '+unit[g];
+ src.textContent=clock(q.hour)+' to '+clock(q.hour+3600)+', '+f(q.traded)+' traded'+range};
+const fill=()=>{const L=market?.[$('league').value];if(!L)return;put('R',L[DIVINE]?.C);if(picked){put('C',L[picked]?.C);put('D',L[picked]?.D)}calc();save()};
+let byName=new Map();
+const listItems=()=>{const L=market[$('league').value]||{};byName=new Map(Object.keys(L).filter(i=>i!==CHAOS&&i!==DIVINE)
+  .map((i,_,all)=>[all.some(o=>o!==i&&nameOf(o)===nameOf(i))?nameOf(i)+' ('+i.split('/').pop()+')':nameOf(i),i]).sort((a,b)=>a[0].localeCompare(b[0])));
+ $('items').replaceChildren(...[...byName.keys()].map(n=>Object.assign(document.createElement('option'),{value:n})))};
+const remember=()=>{try{localStorage.setItem(PREF,JSON.stringify({league:$('league').value,item:picked}))}catch{}};
+const pick=()=>{const v=$('item').value.trim().toLowerCase(),hit=[...byName].find(([n])=>n.toLowerCase()===v);
+ if(!hit||hit[1]===picked)return;picked=hit[1];auto.C=auto.D=true;fill();remember()};
+const load=async()=>{if(busy)return;busy=true;$('refresh').disabled=true;$('status').textContent='Loading market prices.';
+ const now=Math.floor(Date.now()/3600000)*3600;
+ try{
+  const [n,...hs]=await Promise.allSettled([names||get('/data/names'),...[1,2,3].map(async b=>({hour:now-b*3600,markets:(await get('/data/market/'+(now-b*3600))).markets}))]);
+  if(n.status==='fulfilled')names=n.value;
+  const ok=hs.filter(h=>h.status==='fulfilled').map(h=>h.value),next=build(ok),leagues=Object.keys(next).sort((a,b)=>Object.keys(next[b]).length-Object.keys(next[a]).length);
+  if(!leagues.length)throw Error('no trades');
+  market=next;loadedHour=now;
+  const want=$('league').value||pref.league,sel=$('league');
+  sel.replaceChildren(...leagues.map(l=>Object.assign(document.createElement('option'),{value:l,textContent:l})));
+  sel.value=leagues.includes(want)?want:leagues[0];sel.disabled=$('item').disabled=false;$('item').placeholder='Type an item name';
+  listItems();
+  if(!picked&&pref.item){picked=pref.item;if(!$('item').value)$('item').value=nameOf(picked)}
+  if(!picked&&!$('item').value){const L=market[$('league').value],top=[...byName].filter(([,i])=>L[i].C&&L[i].D).sort((a,b)=>L[b[1]].C.price*L[b[1]].C.traded-L[a[1]].C.price*L[a[1]].C.traded)[0];if(top){$('item').value=top[0];picked=top[1]}}
+  fill();$('status').textContent='Pick an item and its ratios fill in.'+(names?'':' Item names didn\'t load, so you\'ll see internal ones.');
+ }catch{$('status').textContent=market?'Couldn\'t refresh. Showing the last prices loaded.':'Couldn\'t load market prices. Type the ratios in yourself, or press Refresh.'}
+ busy=false;$('refresh').disabled=false};
+$('item').addEventListener('input',pick);
+$('league').addEventListener('change',()=>{for(const g in auto)auto[g]=true;listItems();fill();remember()});
+$('refresh').addEventListener('click',()=>{for(const g in auto)auto[g]=true;load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Math.floor(Date.now()/3600000)*3600!==loadedHour)load()});
+$('next').addEventListener('click',()=>{picked='';$('item').value='';auto.C=auto.D=true;$('srcC').textContent=$('srcD').textContent='';for(const i of['chaos','divine'])$(i).value='';$('itemC').value=$('itemD').value='1';calc();save();remember();(market?$('item'):$('chaos')).focus()});
+calc();load();
+}</script>
+</body></html>

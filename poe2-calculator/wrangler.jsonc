@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "poe2-calculator",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [{ "type": "Text", "globs": ["**/*.html"] }],
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
