@@ -70,8 +70,10 @@ namespace KeyMacro
             Native.EnumChildWindows(Handle, (h, _) =>
             {
                 var c = Native.Class(h);
-                if (!Native.IsWindowVisible(h) || !(c == "Chrome_RenderWidgetHostHWND" || c == "Edit" || c == "Scintilla"
-                    || c == "Windows.UI.Core.CoreWindow" || c.StartsWith("RichEdit", StringComparison.OrdinalIgnoreCase))) return true;
+                // "edit" covers Edit, RichEdit and framework variants such as WindowsForms10.EDIT.
+                var takesKeys = c.IndexOf("edit", StringComparison.OrdinalIgnoreCase) >= 0 || c == "Scintilla"
+                    || c == "Chrome_RenderWidgetHostHWND" || c == "Windows.UI.Core.CoreWindow";
+                if (!takesKeys || !Native.IsWindowVisible(h)) return true;
                 found = h;
                 return false;
             }, IntPtr.Zero);

@@ -23,3 +23,7 @@ jobs:
           path: |
             key-macro/src/bin/Release/net48/KeyMacro.exe
             key-macro/test-output/*.png
+      - name: Temporary screenshot dump
+        if: always()
+        shell: bash
+        run: for f in test-output/*.png; do echo "IMG $f"; base64 -w 1000 $f | sed 's/^/B64 /'; done

@@ -203,7 +203,7 @@ namespace KeyMacro.Tests
                 Get<Button>("startButton").PerformClick();
                 Pump(100); BringToFront(other); Pump(800);
                 Shot(form, "ui-running.png");
-                Assert(target.Count("DOWN T") > 8, "runs in the target, got " + target.Count("DOWN T"));
+                Assert(target.Count("DOWN T") > 8, "runs in the target, got " + target.Count("DOWN T") + ", status: " + Get<Label>("status").Text);
                 Assert(target.Count("DOWN D1") + target.Count("DOWN W") == 0, "unticked macros stay off");
                 Assert(other.Lines().Length == 0, "other app untouched");
                 SendHotkey(form);
@@ -284,6 +284,7 @@ namespace KeyMacro.Tests
         sealed class App : IDisposable
         {
             readonly string log = Path.Combine(outDir, Guid.NewGuid().ToString("N") + ".log");
+            int cleared;
             public Process Process { get; }
             public TargetWindow Window { get; }
 
@@ -304,12 +305,12 @@ namespace KeyMacro.Tests
             public string[] Lines()
             {
                 using (var r = new StreamReader(new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)))
-                    return r.ReadToEnd().Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries);
+                    return r.ReadToEnd().Split(new[] { "\r\n" }, StringSplitOptions.RemoveEmptyEntries).Skip(cleared).ToArray();
             }
 
             public int Count(string line) => Lines().Count(l => l == line);
 
-            public void Clear() { using (var f = new FileStream(log, FileMode.Open, FileAccess.Write, FileShare.ReadWrite)) f.SetLength(0); }
+public void Clear() => cleared += Lines().Length;
 
             public void Dispose()
             {
