@@ -104,11 +104,11 @@ namespace KeyMacro.Tests
 
         static void BackgroundModifiers() => WithWindows((target, other) =>
         {
-            Run(new BackgroundSink(target.Window), 2000, new Macro { Keys = "Shift+A", EveryMs = 100, Times = 5 });
-            Assert(target.Count("CHAR A") == 5, "capital A x5, got " + string.Join(",", target.Lines()));
+            Run(new BackgroundSink(target.Window), 5000, new Macro { Keys = "Shift+A", EveryMs = 100, Times = 15 });
+            Assert(target.Count("CHAR A") == 15, "capital A x15, got " + string.Join(",", target.Lines()));
             target.Clear();
-            Run(new BackgroundSink(target.Window), 2000, new Macro { Keys = "Ctrl+B", EveryMs = 100, Times = 5 });
-            Assert(target.Count("CHAR \u0002") == 5, "Ctrl+B x5, got " + string.Join(",", target.Lines()));
+            Run(new BackgroundSink(target.Window), 5000, new Macro { Keys = "Ctrl+B", EveryMs = 100, Times = 15 });
+            Assert(target.Count("CHAR \u0002") == 15, "Ctrl+B x15, got " + string.Join(",", target.Lines()));
             target.Clear();
             Run(new BackgroundSink(target.Window), 2000, new Macro { Keys = "C", EveryMs = 100, Times = 1 });
             Assert(target.Count("CHAR c") == 1, "modifiers do not stick");

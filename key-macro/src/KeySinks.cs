@@ -79,7 +79,7 @@ namespace KeyMacro
                 var changed = chord.Items.Where(Chord.IsModifier).Where(k => (state[(int)k] & 0x80) == 0).ToList();
                 foreach (var k in changed) state[(int)k] |= 0x80;
                 Native.SetKeyboardState(state);
-                try { post(); Thread.Sleep(20); }
+                try { post(); WaitUntilHandled(hwnd, chord.Items.Count); }
                 finally
                 {
                     Native.GetKeyboardState(state);
@@ -88,6 +88,17 @@ namespace KeyMacro
                 }
             }
             finally { Native.AttachThreadInput(self, other, false); }
+        }
+
+        // A busy app may take a while to reach our messages. Each reply proves it went round its message
+        // loop once more, so one reply per key, plus one, means it has seen them all.
+        static void WaitUntilHandled(IntPtr hwnd, int messages)
+        {
+            for (var i = 0; i <= messages; i++)
+            {
+                Native.SendMessageTimeout(hwnd, 0, IntPtr.Zero, IntPtr.Zero, Native.SMTO_ABORTIFHUNG, 200, out _);
+                Thread.Sleep(5);
+            }
         }
 
         internal static ushort Scan(Keys key) => (ushort)Native.MapVirtualKey((uint)key, 0);

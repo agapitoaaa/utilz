@@ -8,6 +8,7 @@ namespace KeyMacro
     {
         public const int WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, WM_SYSKEYDOWN = 0x104, WM_SYSKEYUP = 0x105, WM_HOTKEY = 0x312;
         public const int ERROR_ACCESS_DENIED = 5;
+        public const uint SMTO_ABORTIFHUNG = 2;
         public const uint MOD_NOREPEAT = 0x4000;
         public const uint KEYEVENTF_EXTENDEDKEY = 1, KEYEVENTF_KEYUP = 2;
 
@@ -24,6 +25,7 @@ namespace KeyMacro
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int max);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder s, int max);
         [DllImport("user32.dll", SetLastError = true)] public static extern bool PostMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")] public static extern IntPtr SendMessageTimeout(IntPtr h, int msg, IntPtr w, IntPtr l, uint flags, uint ms, out IntPtr result);
         [DllImport("user32.dll")] public static extern uint MapVirtualKey(uint code, uint type);
         [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint from, uint to, bool attach);
         [DllImport("user32.dll")] public static extern bool GetKeyboardState(byte[] state);
