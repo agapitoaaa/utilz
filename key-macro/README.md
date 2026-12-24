@@ -3,6 +3,12 @@
 A small Windows app that sends keystrokes to one app you choose, even while you use other apps.
 Runs on Windows 10 and 11 with nothing to install.
 
+## Download
+
+**[Download KeyMacro.exe](https://github.com/agapitoaaa/utilz/raw/main/key-macro/download/KeyMacro.exe)**
+
+Windows may warn that the app is unsigned. Click "More info", then "Run anyway".
+
 ## Use it
 
 1. Open the app you want to control and click where the keys should go (a text box, the game view).
@@ -29,6 +35,7 @@ Many online games forbid automated input, so check a game's rules first.
 ## Build and test
 
     dotnet build src -c Release
+    copy src\bin\Release\net48\KeyMacro.exe download\
     dotnet build tests -c Release
     tests\bin\Release\net48\KeyMacro.Tests.exe
 
