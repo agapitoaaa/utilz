@@ -1,0 +1,25 @@
+name: Key Macro
+on:
+  push:
+    paths: ["key-macro/**", ".github/workflows/key-macro.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: key-macro
+    steps:
+      - uses: actions/checkout@v4
+      - run: dotnet build src -c Release
+      - run: dotnet build tests -c Release
+      - run: tests/bin/Release/net48/KeyMacro.Tests.exe test-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: KeyMacro
+          path: |
+            key-macro/src/bin/Release/net48/KeyMacro.exe
+            key-macro/test-output/*.png
